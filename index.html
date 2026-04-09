@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+<title>Smart Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --bg:#0f0f0f; --surface:#1c1c1e; --surface2:#2c2c2e; --surface3:#3a3a3c;
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+  --text:#f2f2f7; --text2:rgba(242,242,247,.6); --text3:rgba(242,242,247,.3);
+  --accent:#7c6aff; --accent-glow:rgba(124,106,255,.35);
+  --accent2:#ff6b8a; --accent3:#34d399; --accent4:#f59e0b;
+  --danger:#ff453a;
+  --glass:rgba(28,28,30,.88); --glass2:rgba(255,255,255,.04);
+  --radius:18px; --radius-sm:12px; --radius-lg:24px;
+  --header-h:62px; --nav-h:76px;
+  --shadow:0 12px 40px rgba(0,0,0,.5);
+  --font:'DM Sans',system-ui,sans-serif;
+  --font-head:'Syne',system-ui,sans-serif;
+}
+.light {
+  --bg:#f2f2f7; --surface:#fff; --surface2:#f5f5f7; --surface3:#e8e8ee;
+  --border:rgba(0,0,0,.07); --border2:rgba(0,0,0,.13);
+  --text:#1c1c1e; --text2:rgba(28,28,30,.6); --text3:rgba(28,28,30,.3);
+  --accent:#007aff; --accent-glow:rgba(0,122,255,.25);
+  --accent3:#30d158;
+  --glass:rgba(255,255,255,.88); --glass2:rgba(0,0,0,.03);
+}
+
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;font-family:var(--font);-webkit-font-smoothing:antialiased}
+button{background:none;border:none;cursor:pointer;font-family:inherit}
+input,textarea,select{font-family:inherit}
+
+/* ═══════════════════════════════════════════
+   SPLASH SCREEN
+═══════════════════════════════════════════ */
+#splash {
+  position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:9999;
+  transition:opacity .5s ease, visibility .5s;
+}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-logo{
+  width:88px;height:88px;border-radius:28px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:42px;margin-bottom:24px;
+  box-shadow:0 0 60px var(--accent-glow);
+  animation:splashPulse 1.5s ease-in-out infinite;
+}
+@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.splash-title{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--text);margin-bottom:8px}
+.splash-sub{font-size:14px;color:var(--text2)}
+.splash-loader{width:48px;height:3px;background:var(--surface2);border-radius:2px;margin-top:40px;overflow:hidden}
+.splash-loader-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:loaderSlide 1.2s ease-in-out infinite}
+@keyframes loaderSlide{0%{width:0;margin-left:0}50%{width:80%;margin-left:10%}100%{width:0;margin-left:100%}}
+
+/* ═══════════════════════════════════════════
+   AUTH OVERLAY
+═══════════════════════════════════════════ */
+#auth-overlay {
+  position:fixed;inset:0;background:var(--bg);z-index:999;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;
+}
+#auth-overlay.hide{display:none}
+.auth-card {
+  width:100%;max-width:400px;
+  background:var(--surface);border-radius:var(--radius-lg);padding:32px 28px;
+  border:1px solid var(--border2);box-shadow:var(--shadow);
+  animation:fadeUp .4s cubic-bezier(.34,1.56,.64,1);
+}
+.auth-logo-wrap{text-align:center;margin-bottom:28px}
+.auth-logo{
+  width:72px;height:72px;border-radius:22px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:34px;margin-bottom:14px;
+  box-shadow:0 0 40px var(--accent-glow);
+}
+.auth-title{font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--text);margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--text2)}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:4px;margin-bottom:24px;gap:4px}
+.auth-tab{
+  flex:1;padding:9px;border-radius:8px;font-size:14px;font-weight:600;
+  color:var(--text2);transition:all .2s;
+}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.auth-err{
+  background:rgba(255,69,58,.12);border:1px solid rgba(255,69,58,.3);
+  color:#ff453a;border-radius:var(--radius-sm);padding:10px 14px;
+  font-size:13px;margin-bottom:16px;display:none;
+}
+.auth-err.show{display:block}
+.auth-success{
+  background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);
+  color:var(--accent3);border-radius:var(--radius-sm);padding:10px 14px;
+  font-size:13px;margin-bottom:16px;text-align:center;display:none;
+}
+.auth-success.show{display:block}
+.auth-input-wrap{position:relative;margin-bottom:14px}
+.auth-input-wrap label{font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase}
+.auth-input{
+  width:100%;padding:13px 16px;background:var(--surface2);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-size:15px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.auth-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.auth-input.err{border-color:var(--danger)}
+.auth-hint{font-size:11px;color:var(--danger);margin-top:4px;display:none}
+.auth-hint.show{display:block}
+.auth-btn{
+  width:100%;padding:14px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:16px;font-weight:700;font-family:var(--font);
+  transition:transform .15s,opacity .15s,box-shadow .15s;
+  box-shadow:0 4px 20px var(--accent-glow);margin-top:8px;
+  position:relative;overflow:hidden;
+}
+.auth-btn:active{transform:scale(.97);opacity:.9}
+.auth-btn:disabled{opacity:.5;cursor:not-allowed}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--text3);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-users-hint{font-size:12px;color:var(--text3);text-align:center;margin-top:16px}
+
+/* ═══════════════════════════════════════════
+   PHONE SHELL
+═══════════════════════════════════════════ */
+#phone {
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--text);overflow:hidden;
+  transition:background .4s,color .4s;
+}
+#phone::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% -5%, rgba(124,106,255,.15) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 40% at 88% 108%, rgba(255,107,138,.1) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 35% at 50% 55%, rgba(52,211,153,.04) 0%, transparent 60%);
+}
+#screen{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+#header{
+  height:var(--header-h);display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;padding-top:env(safe-area-inset-top,0);
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);position:relative;z-index:50;flex-shrink:0;
+}
+.header-title{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.header-right{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text2);
+  transition:transform .15s,background .15s;position:relative;
+}
+.icon-btn:active{transform:scale(.88)}
+.notif-badge{
+  position:absolute;top:5px;right:5px;width:8px;height:8px;
+  border-radius:50%;background:var(--accent2);display:none;border:1.5px solid var(--bg);
+}
+.notif-badge.show{display:block}
+
+/* ═══════════════════════════════════════════
+   VIEWS
+═══════════════════════════════════════════ */
+.view{
+  display:none;flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:16px 16px calc(16px + var(--nav-h));
+  position:relative;z-index:1;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.view::-webkit-scrollbar{display:none}
+.view.active{display:block;animation:fadeUp .32s cubic-bezier(.34,1.56,.64,1)}
+.view.exit{animation:fadeOut .22s ease forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeOut{to{opacity:0;transform:translateY(-6px)}}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+#nav{
+  height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom,8px);
+  display:flex;align-items:center;
+  background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);position:relative;z-index:50;flex-shrink:0;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 0;color:var(--text3);transition:color .2s;position:relative;
+}
+.nav-item.active{color:var(--accent)}
+.nav-icon{width:26px;height:26px;display:flex;align-items:center;justify-content:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.nav-item.active .nav-icon{transform:translateY(-2px)}
+.nav-icon svg{width:22px;height:22px}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.2px}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .2s,transform .3s}
+.nav-item.active .nav-dot{opacity:1}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.card{
+  background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px;
+  border:1px solid var(--border);transition:transform .15s;
+  animation:cardIn .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+.card:nth-child(1){animation-delay:.04s}
+.card:nth-child(2){animation-delay:.08s}
+.card:nth-child(3){animation-delay:.12s}
+.card:nth-child(4){animation-delay:.16s}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.glass-card{
+  background:var(--glass2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:var(--radius);padding:16px;
+  margin-bottom:12px;
+}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 20px;border-radius:var(--radius-sm);cursor:pointer;
+  font-size:15px;font-weight:600;font-family:var(--font);
+  transition:transform .15s,opacity .15s,box-shadow .15s;
+  position:relative;overflow:hidden;
+}
+.btn:active{transform:scale(.97);opacity:.88}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;box-shadow:0 4px 18px var(--accent-glow);
+}
+.btn-primary:hover{box-shadow:0 6px 24px var(--accent-glow)}
+.btn-success{background:linear-gradient(135deg,var(--accent3),#10b981);color:#000}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:10px}
+.btn-full{width:100%}
+
+/* ripple */
+.ripple{
+  position:absolute;border-radius:50%;transform:scale(0);
+  background:rgba(255,255,255,.18);animation:rippleAnim .55s linear;pointer-events:none;
+}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+
+/* ═══════════════════════════════════════════
+   FAB
+═══════════════════════════════════════════ */
+.fab{
+  position:absolute;bottom:16px;right:20px;width:54px;height:54px;
+  border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;color:#fff;font-weight:300;
+  box-shadow:0 4px 24px var(--accent-glow);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;z-index:40;
+}
+.fab:active{transform:scale(.88)}
+
+/* ═══════════════════════════════════════════
+   INPUTS
+═══════════════════════════════════════════ */
+.input{
+  width:100%;padding:13px 16px;background:var(--surface2);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-size:15px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.input::placeholder{color:var(--text3)}
+textarea.input{resize:none;min-height:88px}
+.input-group{margin-bottom:14px}
+.input-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:.4px;text-transform:uppercase}
+.select{
+  width:100%;padding:13px 16px;background:var(--surface2);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-size:15px;outline:none;-webkit-appearance:none;
+}
+
+/* ═══════════════════════════════════════════
+   CHIPS
+═══════════════════════════════════════════ */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{
+  padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;
+  background:var(--surface2);color:var(--text2);cursor:pointer;
+  transition:all .18s;border:1px solid var(--border);
+}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 12px var(--accent-glow)}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast{
+  position:absolute;bottom:calc(var(--nav-h) + 16px);left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--surface2);color:var(--text);padding:11px 22px;
+  border-radius:24px;font-size:14px;font-weight:500;opacity:0;
+  transition:opacity .22s,transform .22s;z-index:300;white-space:nowrap;
+  pointer-events:none;border:1px solid var(--border2);
+  box-shadow:0 4px 20px rgba(0,0,0,.35);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+#modal-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(6px);z-index:200;display:none;align-items:flex-end;
+}
+#modal-overlay.open{display:flex;animation:fadeIn .22s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-sheet{
+  width:100%;background:var(--surface);border-radius:28px 28px 0 0;
+  padding:8px 20px 32px;max-height:90vh;overflow-y:auto;scrollbar-width:none;
+  animation:sheetUp .3s cubic-bezier(.34,1.3,.64,1);
+}
+.modal-sheet::-webkit-scrollbar{display:none}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--surface3);margin:0 auto 20px}
+.modal-title{font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text);margin-bottom:20px}
+
+/* ═══════════════════════════════════════════
+   TOGGLE
+═══════════════════════════════════════════ */
+.premium-toggle{position:relative;display:inline-block;width:48px;height:28px;flex-shrink:0}
+.premium-toggle input{opacity:0;width:0;height:0}
+.pt-slider{
+  position:absolute;inset:0;background:var(--surface3);border-radius:20px;
+  cursor:pointer;transition:background .25s;
+}
+.pt-slider::before{
+  content:'';position:absolute;width:22px;height:22px;left:3px;bottom:3px;
+  background:#fff;border-radius:50%;transition:transform .28s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.premium-toggle input:checked + .pt-slider{background:var(--accent)}
+.premium-toggle input:checked + .pt-slider::before{transform:translateX(20px)}
+
+/* ═══════════════════════════════════════════
+   XP BAR
+═══════════════════════════════════════════ */
+.xp-bar-wrap{background:var(--surface2);border-radius:8px;overflow:hidden;height:7px}
+.xp-bar{
+  height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:8px;transition:width 1s cubic-bezier(.34,1.2,.64,1);
+}
+
+/* ═══════════════════════════════════════════
+   TASKS
+═══════════════════════════════════════════ */
+.task-item{
+  display:flex;align-items:flex-start;gap:12px;padding:14px 0;
+  border-bottom:1px solid var(--border);position:relative;overflow:hidden;
+  transition:transform .2s,opacity .2s;
+}
+.task-item:last-child{border-bottom:none}
+.task-item.swiping{transition:none}
+.task-item.swipe-done{background:rgba(52,211,153,.08);border-radius:var(--radius-sm)}
+.task-item.swipe-delete{background:rgba(255,69,58,.08);border-radius:var(--radius-sm)}
+.task-cb{
+  width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);
+  cursor:pointer;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .25s cubic-bezier(.34,1.56,.64,1);
+  background:transparent;font-size:12px;color:transparent;
+}
+.task-cb.done{background:var(--accent3);border-color:var(--accent3);color:#000;transform:scale(1.08)}
+.task-info{flex:1;min-width:0}
+.task-title{font-size:15px;font-weight:500;color:var(--text);transition:opacity .2s;word-break:break-word}
+.task-title.done{opacity:.4;text-decoration:line-through}
+.task-meta{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+.priority{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.priority.high{background:#ff453a}
+.priority.med{background:#f59e0b}
+.priority.low{background:#34d399}
+.task-cat{font-size:11px;color:var(--text2);background:var(--surface2);padding:2px 8px;border-radius:8px}
+.task-deadline{font-size:11px;color:var(--text2)}
+.task-pts{font-size:11px;color:var(--accent);font-weight:600;margin-left:auto}
+.task-del{
+  font-size:14px;padding:6px;border-radius:8px;
+  color:var(--text3);transition:color .15s,background .15s;opacity:0;
+}
+.task-item:hover .task-del{opacity:1}
+.task-del:active{color:var(--danger);background:rgba(255,69,58,.1)}
+.swipe-hint{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text3);opacity:0;transition:opacity .2s}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;gap:12px}
+.empty-icon{font-size:48px}
+.empty-text{font-size:16px;color:var(--text2);text-align:center}
+
+/* ═══════════════════════════════════════════
+   NOTES
+═══════════════════════════════════════════ */
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note-card{
+  border-radius:var(--radius);padding:14px 12px 12px;cursor:pointer;
+  border:1px solid transparent;position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+  animation:cardIn .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+.note-card:active{transform:scale(.97)}
+.note-card.pinned::before{content:'📌';position:absolute;top:8px;right:10px;font-size:14px}
+.note-card-title{font-size:14px;font-weight:700;margin-bottom:6px;font-family:var(--font-head)}
+.note-card-text{font-size:12px;color:var(--text2);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.note-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.note-tag{font-size:10px;padding:2px 8px;border-radius:8px;font-weight:600}
+.note-del{position:absolute;top:6px;right:6px;font-size:12px;background:rgba(0,0,0,.2);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.note-card:hover .note-del,.note-card:active .note-del{opacity:1}
+.color-picker{display:flex;gap:10px;flex-wrap:wrap;padding:4px 0}
+.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;transition:transform .2s;border:3px solid transparent}
+.color-dot.selected{transform:scale(1.2);border-color:#fff;box-shadow:0 0 0 3px var(--accent)}
+
+/* ═══════════════════════════════════════════
+   HABITS
+═══════════════════════════════════════════ */
+.habits-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.habit-card{
+  background:var(--surface);border-radius:var(--radius);padding:14px 12px;
+  border:1px solid var(--border);cursor:pointer;position:relative;
+  transition:transform .2s,box-shadow .2s;overflow:hidden;
+  animation:cardIn .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+.habit-card:active{transform:scale(.95)}
+.habit-card.done-today{border-color:var(--accent3);background:linear-gradient(160deg,rgba(52,211,153,.08),var(--surface))}
+.habit-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent);pointer-events:none}
+.habit-streak{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;color:var(--accent4);display:flex;align-items:center;gap:2px}
+.streak-fire{animation:fireWobble 0.8s ease-in-out infinite}
+@keyframes fireWobble{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.15) scaleX(.95)}}
+.habit-icon{font-size:28px;display:block;margin-bottom:6px}
+.habit-name{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habit-prog-wrap{height:5px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.habit-prog-bar{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.34,1.2,.64,1)}
+.habit-vals{display:flex;align-items:baseline;gap:4px}
+.habit-current{font-size:18px;font-weight:800;font-family:var(--font-head)}
+.habit-target{font-size:11px;color:var(--text3)}
+.habit-del{position:absolute;bottom:6px;right:6px;font-size:12px;opacity:0;transition:opacity .2s;background:rgba(255,69,58,.1);border-radius:6px;padding:3px 6px}
+.habit-card:active .habit-del{opacity:1}
+.habit-tap-ring{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.07);transform:scale(0);animation:tapRing .35s ease-out;pointer-events:none}
+@keyframes tapRing{to{transform:scale(2.5);opacity:0}}
+.add-habit-btn{
+  width:100%;padding:13px;background:var(--glass2);border:1.5px dashed var(--border2);
+  border-radius:var(--radius);color:var(--text2);font-size:14px;font-weight:600;
+  margin-bottom:12px;transition:all .2s;
+}
+.add-habit-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-picker{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:4px}
+.icon-opt{font-size:22px;padding:6px;border-radius:10px;cursor:pointer;text-align:center;transition:all .15s;border:2px solid transparent}
+.icon-opt.selected{background:var(--surface2);border-color:var(--accent);transform:scale(1.1)}
+/* num-row for habit value */
+.num-row{display:flex;align-items:center;gap:20px;justify-content:center;margin:20px 0}
+.num-btn{width:52px;height:52px;border-radius:50%;background:var(--surface2);font-size:26px;color:var(--accent);display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border2);transition:all .15s}
+.num-btn:active{transform:scale(.9)}
+.num-val{font-family:var(--font-head);font-size:44px;font-weight:800;color:var(--text);min-width:60px;text-align:center}
+.num-unit{text-align:center;font-size:13px;color:var(--text2)}
+
+/* confetti */
+.confetti-piece{position:fixed;width:8px;height:8px;opacity:0;pointer-events:none;z-index:9998;animation:confettiFall 1.4s ease-in forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(-30px) rotate(0deg)}100%{opacity:0;transform:translateY(calc(100vh + 40px)) rotate(720deg)}}
+
+/* ═══════════════════════════════════════════
+   TRACKER
+═══════════════════════════════════════════ */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 12px;text-align:center}
+.stat-val{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--text);background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:3px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.week-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:90px}
+.week-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.week-bar-bg{flex:1;width:100%;background:var(--surface2);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.week-bar-fill{width:100%;border-radius:6px;transition:height 1s cubic-bezier(.34,1.2,.64,1);min-height:3px}
+.week-bar-label{font-size:9px;color:var(--text3);font-weight:600}
+.donut-wrap{position:relative;width:120px;height:120px;flex-shrink:0}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-total{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--text);line-height:1}
+.donut-sub{font-size:10px;color:var(--text2);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.top-habit-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.top-habit-row:last-child{border-bottom:none}
+.xp-label-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ═══════════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════════ */
+.profile-hero{
+  background:linear-gradient(160deg,rgba(124,106,255,.12),var(--surface));
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:28px 20px 20px;margin-bottom:12px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.profile-hero::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:200px;border-radius:50%;background:radial-gradient(var(--accent-glow),transparent 70%);pointer-events:none}
+.avatar-wrap{display:inline-block;position:relative;margin-bottom:16px}
+.avatar-ring{
+  width:88px;height:88px;border-radius:50%;padding:3px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  transition:box-shadow .3s;
+}
+.avatar-ring.pulse{box-shadow:0 0 0 8px var(--accent-glow),0 0 0 16px rgba(124,106,255,.1)}
+.avatar-inner{width:100%;height:100%;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.avatar-edit-btn{position:absolute;bottom:0;right:0;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg);transition:transform .2s}
+.avatar-edit-btn:active{transform:scale(.9)}
+.profile-name-display{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--text)}
+.profile-level-display{font-size:14px;color:var(--accent);font-weight:600;margin-top:4px;margin-bottom:16px}
+.profile-xp-section{text-align:left}
+.pstats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 8px;text-align:center}
+.pstat-val{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text)}
+.pstat-lbl{font-size:10px;color:var(--text2);margin-top:2px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.setting-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.setting-section-title{font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.6px;text-transform:uppercase;padding:14px 16px 8px;border-bottom:1px solid var(--border)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-row-left{display:flex;align-items:center;gap:12px}
+.setting-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.setting-label{font-size:15px;color:var(--text);font-weight:500}
+.setting-sublabel{font-size:12px;color:var(--text2);margin-top:1px}
+.age-slider-row{padding:4px 16px 16px}
+.age-slider{width:100%;-webkit-appearance:none;height:5px;border-radius:4px;background:var(--surface2);outline:none}
+.age-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;box-shadow:0 2px 8px var(--accent-glow)}
+.msg-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.msg-item:last-child{border-bottom:none}
+.msg-item.unread{background:rgba(124,106,255,.05)}
+.msg-icon-wrap{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.msg-body{flex:1;min-width:0}
+.msg-text{font-size:14px;color:var(--text);line-height:1.4}
+.msg-time{font-size:11px;color:var(--text2);margin-top:3px}
+.msg-unread-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px}
+.msg-empty{text-align:center;padding:24px;color:var(--text2);font-size:14px}
+.avatar-emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.avatar-emoji-opt{font-size:24px;padding:6px;border-radius:10px;cursor:pointer;text-align:center;border:2px solid transparent;transition:all .15s}
+.avatar-emoji-opt.selected{background:var(--surface2);border-color:var(--accent);transform:scale(1.1)}
+
+/* ═══════════════════════════════════════════
+   NOTIF PANEL
+═══════════════════════════════════════════ */
+#notif-panel{
+  position:absolute;inset:0;background:var(--bg);z-index:100;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+#notif-panel.open{transform:translateX(0)}
+.notif-panel-header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.notif-panel-title{flex:1;font-family:var(--font-head);font-size:18px;font-weight:700}
+.notif-panel-body{flex:1;overflow-y:auto;padding:8px 0}
+.notif-panel-body::-webkit-scrollbar{display:none}
+
+/* ═══════════════════════════════════════════
+   PARALLAX HEADER GRADIENT
+═══════════════════════════════════════════ */
+.view-grad{
+  height:120px;margin:-16px -16px 16px;
+  background:linear-gradient(160deg,rgba(124,106,255,.15),transparent);
+  display:flex;align-items:flex-end;padding:12px 16px;
+  border-radius:0 0 var(--radius) var(--radius);
+}
+.view-grad-title{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--text)}
+
+/* ═══════════════════════════════════════════
+   OFFLINE PAGE
+═══════════════════════════════════════════ */
+#offline-banner{
+  display:none;position:fixed;top:var(--header-h);left:0;right:0;
+  background:rgba(245,158,11,.15);border-bottom:1px solid rgba(245,158,11,.3);
+  color:var(--accent4);font-size:13px;font-weight:600;
+  padding:8px 16px;text-align:center;z-index:80;
+}
+#offline-banner.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">⚡</div>
+  <div class="splash-title">Smart Dashboard</div>
+  <div class="splash-sub">Твой личный трекер продуктивности</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-overlay" class="hide">
+  <div class="auth-card">
+    <div class="auth-logo-wrap">
+      <div class="auth-logo">⚡</div>
+      <div class="auth-title">Smart Dashboard</div>
+      <div class="auth-sub">Войдите или создайте аккаунт</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login">Вход</button>
+      <button class="auth-tab" id="tab-reg">Регистрация</button>
+    </div>
+    <div class="auth-err" id="auth-err"></div>
+    <div class="auth-success" id="auth-success"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="auth-input-wrap">
+        <label>Имя пользователя</label>
+        <input class="auth-input" id="l-username" placeholder="Введите имя" autocomplete="username">
+        <div class="auth-hint" id="l-username-hint">Введите имя</div>
+      </div>
+      <div class="auth-input-wrap">
+        <label>Пароль</label>
+        <input class="auth-input" id="l-password" type="password" placeholder="Введите пароль" autocomplete="current-password">
+        <div class="auth-hint" id="l-password-hint">Введите пароль</div>
+      </div>
+      <button class="auth-btn" id="btn-login">Войти</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-reg" style="display:none">
+      <div class="auth-input-wrap">
+        <label>Имя пользователя</label>
+        <input class="auth-input" id="r-username" placeholder="Придумайте имя" autocomplete="username">
+        <div class="auth-hint" id="r-username-hint">Введите имя (3–20 символов)</div>
+      </div>
+      <div class="auth-input-wrap">
+        <label>Пароль</label>
+        <input class="auth-input" id="r-password" type="password" placeholder="Придумайте пароль" autocomplete="new-password">
+        <div class="auth-hint" id="r-password-hint">Минимум 6 символов</div>
+      </div>
+      <div class="auth-input-wrap">
+        <label>Подтвердите пароль</label>
+        <input class="auth-input" id="r-password2" type="password" placeholder="Повторите пароль" autocomplete="new-password">
+        <div class="auth-hint" id="r-password2-hint">Пароли не совпадают</div>
+      </div>
+      <button class="auth-btn" id="btn-reg">Создать аккаунт</button>
+    </div>
+
+    <div class="auth-users-hint" id="users-count-hint"></div>
+  </div>
+</div>
+
+<!-- OFFLINE BANNER -->
+<div id="offline-banner">📡 Нет подключения к сети</div>
+
+<!-- MAIN APP -->
+<div id="phone" style="display:none">
+  <div id="screen">
+    <header id="header">
+      <div class="header-title" id="header-title">Задачи</div>
+      <div class="header-right">
+        <button class="icon-btn" id="notif-btn" title="Уведомления">🔔<span class="notif-badge" id="notif-badge"></span></button>
+        <button class="icon-btn" id="theme-btn">🌙</button>
+        <button class="icon-btn" id="logout-btn" title="Выйти" style="font-size:18px">👤</button>
+      </div>
+    </header>
+
+    <main class="view active" id="view-tasks"></main>
+    <main class="view" id="view-notes"></main>
+    <main class="view" id="view-habits"></main>
+    <main class="view" id="view-tracker"></main>
+    <main class="view" id="view-profile"></main>
+
+    <div id="notif-panel">
+      <div class="notif-panel-header">
+        <button class="icon-btn" id="notif-close">←</button>
+        <div class="notif-panel-title">Уведомления</div>
+        <button class="btn btn-sm btn-ghost" id="notif-clear-all">Очистить</button>
+      </div>
+      <div class="notif-panel-body" id="notif-list"></div>
+    </div>
+
+    <button class="fab" id="fab">＋</button>
+    <div id="toast"></div>
+    <div id="modal-overlay">
+      <div class="modal-sheet" id="modal-content">
+        <div class="modal-handle"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="nav">
+    <button class="nav-item active" data-view="tasks">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <div class="nav-dot"></div>
+      <div class="nav-label">Задачи</div>
+    </button>
+    <button class="nav-item" data-view="notes">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      <div class="nav-dot"></div>
+      <div class="nav-label">Заметки</div>
+    </button>
+    <button class="nav-item" data-view="habits">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+      <div class="nav-dot"></div>
+      <div class="nav-label">Привычки</div>
+    </button>
+    <button class="nav-item" data-view="tracker">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+      <div class="nav-dot"></div>
+      <div class="nav-label">Трекер</div>
+    </button>
+    <button class="nav-item" data-view="profile">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div class="nav-dot"></div>
+      <div class="nav-label">Профиль</div>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   AUTH — multi-user, stored in localStorage
+═══════════════════════════════════════════════════════════ */
+const Auth = (() => {
+  const USERS_KEY = 'sd_users_v1';
+  const SESSION_KEY = 'sd_session_v1';
+
+  /** @returns {Object} users map {username: {hash, createdAt}} */
+  const loadUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY)||'{}'); } catch { return {}; } };
+  const saveUsers = u => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  const loadSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); } catch { return null; } };
+  const saveSession = s => s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY);
+
+  /** Simple hash (not crypto — educational only, data stored locally) */
+  const hash = s => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16);
+  };
+
+  return {
+    /**
+     * Register new user
+     * @param {string} username
+     * @param {string} password
+     * @returns {{ok:boolean, error?:string}}
+     */
+    register(username, password) {
+      const users = loadUsers();
+      const u = username.trim().toLowerCase();
+      if (u.length < 3 || u.length > 20) return { ok: false, error: 'Имя: 3–20 символов' };
+      if (!/^[a-zа-яё0-9_]+$/i.test(u)) return { ok: false, error: 'Только буквы, цифры и _' };
+      if (password.length < 6) return { ok: false, error: 'Пароль: минимум 6 символов' };
+      if (users[u]) return { ok: false, error: 'Это имя уже занято' };
+      users[u] = { hash: hash(u + password), createdAt: Date.now() };
+      saveUsers(users);
+      return { ok: true };
+    },
+
+    /**
+     * Login user
+     * @param {string} username
+     * @param {string} password
+     * @returns {{ok:boolean, error?:string}}
+     */
+    login(username, password) {
+      const users = loadUsers();
+      const u = username.trim().toLowerCase();
+      if (!users[u]) return { ok: false, error: 'Пользователь не найден' };
+      if (users[u].hash !== hash(u + password)) return { ok: false, error: 'Неверный пароль' };
+      saveSession({ username: u, loginAt: Date.now() });
+      return { ok: true };
+    },
+
+    logout() {
+      saveSession(null);
+    },
+
+    /** @returns {string|null} current username */
+    currentUser() {
+      const s = loadSession();
+      return s ? s.username : null;
+    },
+
+    getUsersCount() {
+      return Object.keys(loadUsers()).length;
+    }
+  };
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   AUTH UI
+═══════════════════════════════════════════════════════════ */
+const AuthUI = (() => {
+  let activeTab = 'login';
+
+  const showErr = (msg) => {
+    const el = document.getElementById('auth-err');
+    el.textContent = msg;
+    el.classList.add('show');
+    document.getElementById('auth-success').classList.remove('show');
+    setTimeout(() => el.classList.remove('show'), 4000);
+  };
+  const showSuccess = (msg) => {
+    const el = document.getElementById('auth-success');
+    el.textContent = msg;
+    el.classList.add('show');
+    document.getElementById('auth-err').classList.remove('show');
+  };
+  const clearHints = () => {
+    document.querySelectorAll('.auth-hint').forEach(h => h.classList.remove('show'));
+    document.querySelectorAll('.auth-input').forEach(i => i.classList.remove('err'));
+  };
+  const showHint = (id, msg) => {
+    const hint = document.getElementById(id);
+    const input = hint?.previousElementSibling;
+    if (hint) { hint.textContent = msg; hint.classList.add('show'); }
+    if (input) input.classList.add('err');
+  };
+
+  const switchTab = (tab) => {
+    activeTab = tab;
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-reg').classList.toggle('active', tab === 'reg');
+    document.getElementById('form-login').style.display = tab === 'login' ? '' : 'none';
+    document.getElementById('form-reg').style.display = tab === 'reg' ? '' : 'none';
+    clearHints();
+    document.getElementById('auth-err').classList.remove('show');
+    document.getElementById('auth-success').classList.remove('show');
+    updateUsersHint();
+  };
+
+  const updateUsersHint = () => {
+    const c = Auth.getUsersCount();
+    const el = document.getElementById('users-count-hint');
+    if (el) el.textContent = c > 0 ? `${c} ${c === 1 ? 'аккаунт создан' : 'аккаунта создано'}` : '';
+  };
+
+  return {
+    init() {
+      document.getElementById('tab-login').addEventListener('click', () => switchTab('login'));
+      document.getElementById('tab-reg').addEventListener('click', () => switchTab('reg'));
+
+      document.getElementById('btn-login').addEventListener('click', () => {
+        clearHints();
+        const u = document.getElementById('l-username').value.trim();
+        const p = document.getElementById('l-password').value;
+        let valid = true;
+        if (!u) { showHint('l-username-hint', 'Введите имя'); valid = false; }
+        if (!p) { showHint('l-password-hint', 'Введите пароль'); valid = false; }
+        if (!valid) return;
+        const res = Auth.login(u, p);
+        if (!res.ok) { showErr(res.error); return; }
+        App.launch();
+      });
+
+      document.getElementById('btn-reg').addEventListener('click', () => {
+        clearHints();
+        const u = document.getElementById('r-username').value;
+        const p = document.getElementById('r-password').value;
+        const p2 = document.getElementById('r-password2').value;
+        let valid = true;
+        if (u.trim().length < 3) { showHint('r-username-hint', 'Имя: 3–20 символов'); valid = false; }
+        if (p.length < 6) { showHint('r-password-hint', 'Минимум 6 символов'); valid = false; }
+        if (p !== p2) { showHint('r-password2-hint', 'Пароли не совпадают'); valid = false; }
+        if (!valid) return;
+        const res = Auth.register(u, p);
+        if (!res.ok) { showErr(res.error); return; }
+        showSuccess('✅ Аккаунт создан! Теперь войдите.');
+        setTimeout(() => switchTab('login'), 1200);
+        updateUsersHint();
+      });
+
+      // Enter key support
+      ['l-username','l-password'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => e.key === 'Enter' && document.getElementById('btn-login').click());
+      });
+      ['r-username','r-password','r-password2'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => e.key === 'Enter' && document.getElementById('btn-reg').click());
+      });
+
+      // Add ripple to auth buttons
+      document.querySelectorAll('.auth-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          const r = document.createElement('span');
+          r.className = 'ripple';
+          const rect = this.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+          this.appendChild(r);
+          setTimeout(() => r.remove(), 600);
+        });
+      });
+
+      updateUsersHint();
+    },
+
+    show() {
+      document.getElementById('auth-overlay').classList.remove('hide');
+    },
+
+    hide() {
+      document.getElementById('auth-overlay').classList.add('hide');
+    }
+  };
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   DB — per-user data store
+═══════════════════════════════════════════════════════════ */
+const DB = (() => {
+  const defaultHabits = () => [
+    { id:'h1', name:'Вода', icon:'💧', target:8, current:0, unit:'стак.', type:'counter', streak:0, history:[], color:'#5ac8fa', points:10, reminder:'' },
+    { id:'h2', name:'Шаги', icon:'🚶', target:10000, current:0, unit:'шагов', type:'counter', streak:0, history:[], color:'#34c759', points:15, reminder:'' },
+    { id:'h3', name:'Чтение', icon:'📚', target:30, current:0, unit:'мин', type:'counter', streak:0, history:[], color:'#ff9f0a', points:10, reminder:'21:00' },
+    { id:'h4', name:'Тренажёрка', icon:'🏋️', target:1, current:0, unit:'', type:'bool', streak:0, history:[], color:'#ff453a', points:20, reminder:'' },
+    { id:'h5', name:'Сон', icon:'😴', target:8, current:0, unit:'часов', type:'counter', streak:0, history:[], color:'#bf5af2', points:10, reminder:'22:30' },
+    { id:'h6', name:'Медитация', icon:'🧘', target:10, current:0, unit:'мин', type:'counter', streak:0, history:[], color:'#0a84ff', points:10, reminder:'07:00' },
+  ];
+
+  let KEY = '';
+  let state = null;
+
+  const defaults = (name) => ({
+    user: { name, avatar:'😎', avatarImg:null, level:1, xp:0, age:25, theme:'dark', notifications:true, sound:true, createdAt:Date.now() },
+    tasks: [], notes: [], habits: defaultHabits(), messages: [], lastReset: today()
+  });
+
+  function today() { return new Date().toISOString().slice(0,10); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+  return {
+    /**
+     * Initialise for logged-in user
+     * @param {string} username
+     */
+    init(username) {
+      KEY = `sd_data_${username}`;
+      try {
+        const saved = localStorage.getItem(KEY);
+        state = saved ? JSON.parse(saved) : defaults(username);
+        if (!state.habits) state.habits = defaultHabits();
+        if (!state.messages) state.messages = [];
+        if (!state.lastReset) state.lastReset = today();
+        state.habits.forEach(h => { if (!h.reminder) h.reminder = ''; });
+      } catch { state = defaults(username); }
+      this.checkReset();
+      this.seedData();
+    },
+
+    save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) { console.warn('Storage full',e); }
+    },
+
+    today, uid,
+
+    checkReset() {
+      if (state.lastReset === today()) return;
+      state.habits.forEach(h => {
+        if (h.current >= h.target) { h.streak = (h.streak||0)+1; h.history.push(state.lastReset); }
+        else { h.streak = 0; }
+        if (h.history.length > 60) h.history = h.history.slice(-60);
+        h.current = 0;
+      });
+      state.lastReset = today();
+      this.save();
+    },
+
+    seedData() {
+      if (!state.tasks.length) {
+        this.add('tasks',{ title:'Сделать презентацию', desc:'Слайды для встречи', category:'Работа', deadline:'2026-04-15', priority:'high', done:false, points:20, remind:false, remindTime:'' });
+        this.add('tasks',{ title:'Купить продукты', desc:'Молоко, хлеб, яйца', category:'Личное', deadline:'2026-04-12', priority:'med', done:false, points:10, remind:false, remindTime:'' });
+        this.add('tasks',{ title:'Утренняя пробежка', desc:'5 км в парке', category:'Здоровье', deadline:'2026-04-11', priority:'low', done:true, points:15, remind:false, remindTime:'' });
+      }
+      if (!state.notes.length) {
+        this.add('notes',{ title:'Идеи проекта', text:'PWA-трекер продуктивности с геймификацией', tags:['идеи','работа'], color:'#7c6aff', pinned:false, points:5 });
+        this.add('notes',{ title:'Список книг', text:'Atomic Habits, Deep Work, Pragmatic Programmer', tags:['книги'], color:'#ff6b8a', pinned:true, points:5 });
+        this.add('notes',{ title:'Рецепт смузи', text:'Банан, шпинат, миндальное молоко, протеин', tags:['здоровье'], color:'#34d399', pinned:false, points:5 });
+      }
+      if (!state.messages.length) {
+        state.messages.push({ id:'m0', type:'achievement', text:'🎉 Добро пожаловать в Smart Dashboard!', read:false, timestamp:Date.now()-3600000 });
+        this.save();
+      }
+    },
+
+    get(type) { return type ? state[type] : state; },
+    set(type, value) { state[type] = value; this.save(); },
+
+    add(type, item) {
+      item.id = item.id || uid();
+      item.created = item.created || Date.now();
+      state[type].unshift(item);
+      this.save();
+      return item;
+    },
+
+    delete(type, id) { state[type] = state[type].filter(x => x.id !== id); this.save(); },
+
+    update(type, id, patch) {
+      const idx = state[type].findIndex(x => x.id === id);
+      if (idx !== -1) { Object.assign(state[type][idx], patch); this.save(); }
+    },
+
+    addXP(pts) {
+      const prev = state.user.level;
+      state.user.xp += pts;
+      while (state.user.xp >= state.user.level * 100) { state.user.xp -= state.user.level * 100; state.user.level++; }
+      this.save();
+      return { leveledUp: state.user.level > prev, level: state.user.level };
+    },
+
+    addMessage(type, text) {
+      state.messages.unshift({ id:uid(), type, text, read:false, timestamp:Date.now() });
+      if (state.messages.length > 50) state.messages = state.messages.slice(0,50);
+      this.save();
+    },
+    markAllRead() { state.messages.forEach(m => m.read=true); this.save(); },
+    clearMessages() { state.messages=[]; this.save(); }
+  };
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════════ */
+const Utils = {
+  fmtDate(d) { if (!d) return ''; return new Date(d).toLocaleDateString('ru',{day:'numeric',month:'short'}); },
+  fmtAgo(ts) {
+    const m = Math.floor((Date.now()-ts)/60000);
+    if (m<1) return 'только что'; if (m<60) return `${m} мин назад`;
+    const h = Math.floor(m/60); if (h<24) return `${h} ч назад`;
+    return `${Math.floor(h/24)} дн назад`;
+  },
+  debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; },
+  haptic(type='light') { if ('vibrate' in navigator) navigator.vibrate(type==='light'?8:type==='medium'?18:30); },
+  confetti(x, y) {
+    const colors = ['#7c6aff','#ff6b8a','#34d399','#f59e0b','#5ac8fa'];
+    for (let i=0;i<18;i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.cssText = `left:${x}px;top:${y}px;background:${colors[i%colors.length]};border-radius:${Math.random()>.5?'50%':'2px'};animation-delay:${Math.random()*.4}s;animation-duration:${1+Math.random()*.6}s;transform:rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),2200);
+    }
+  },
+  ripple(btn, e) {
+    const r = document.createElement('span'), rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width,rect.height);
+    r.className = 'ripple';
+    r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+    btn.appendChild(r);
+    setTimeout(()=>r.remove(),600);
+  }
+};
+
+const NOTE_COLORS = ['#7c6aff','#ff6b8a','#34d399','#f59e0b','#5ac8fa','#ff9f0a','#bf5af2','#ff453a'];
+const HABIT_ICONS = ['💧','🚶','📚','🏋️','😴','🥗','🧘','💊','🎯','🏃','🚴','🧹','💻','🎵','🌿','🛁','🍎','🧠'];
+const PROFILE_EMOJIS = ['😎','🚀','🦊','🐺','🦁','👾','🎯','⚡','🌙','🔥','🎮','🧙','🦸','🐉','🌈','💎','🎸','🏆'];
+const MSG_COLORS = { level:'#f59e0b', streak:'#ff453a', notif:'#7c6aff', achievement:'#ff6b8a', default:'#34d399' };
+const MSG_ICONS = { level:'🎉', streak:'🔥', notif:'⏰', achievement:'🏆' };
+
+/* ═══════════════════════════════════════════════════════════
+   UI
+═══════════════════════════════════════════════════════════ */
+const UI = {
+  init() {
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('modal-overlay')) this.closeModal();
+    });
+    document.getElementById('fab').addEventListener('click', e => {
+      Utils.ripple(e.currentTarget, e);
+      document.dispatchEvent(new CustomEvent('fab-click',{detail:{view:Router.current}}));
+    });
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', e => Utils.ripple(btn, e));
+    });
+  },
+  openModal(html) {
+    const c = document.getElementById('modal-content');
+    c.innerHTML = '<div class="modal-handle"></div>' + html;
+    document.getElementById('modal-overlay').classList.add('open');
+  },
+  closeModal() { document.getElementById('modal-overlay').classList.remove('open'); },
+  showToast(msg, pts=null) {
+    const t = document.getElementById('toast');
+    t.textContent = msg + (pts ? ` +${pts} XP` : '');
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(()=>t.classList.remove('show'),2500);
+  },
+  updateBadge(n) { document.getElementById('notif-badge').classList.toggle('show',n>0); }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════════════════════ */
+const Theme = {
+  init() {
+    const saved = DB.get('user').theme;
+    const sys = window.matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark';
+    this.apply(saved || sys);
+    document.getElementById('theme-btn').addEventListener('click', ()=>this.toggle());
+  },
+  toggle() {
+    const u = DB.get('user');
+    u.theme = u.theme==='dark'?'light':'dark';
+    DB.set('user',u);
+    this.apply(u.theme);
+  },
+  apply(theme) {
+    document.getElementById('phone').classList.toggle('light',theme==='light');
+    document.getElementById('theme-btn').textContent = theme==='dark'?'🌙':'☀️';
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════════════════════════ */
+const Notifications = {
+  permission: 'default',
+  async init() {
+    if (!('Notification' in window)) return;
+    this.permission = Notification.permission;
+    if (this.permission==='default' && DB.get('user').notifications)
+      this.permission = await Notification.requestPermission();
+    this.updateBadge();
+    this.scheduleChecks();
+    this.bindEvents();
+  },
+  bindEvents() {
+    document.getElementById('notif-btn').addEventListener('click',()=>this.openPanel());
+    document.getElementById('notif-close').addEventListener('click',()=>this.closePanel());
+    document.getElementById('notif-clear-all').addEventListener('click',()=>{
+      DB.clearMessages(); this.closePanel(); UI.showToast('Уведомления очищены');
+    });
+  },
+  updateBadge() { UI.updateBadge(DB.get('messages').filter(m=>!m.read).length); },
+  openPanel() {
+    const msgs = DB.get('messages'), list = document.getElementById('notif-list');
+    list.innerHTML = msgs.length
+      ? msgs.map(m=>this.msgHTML(m)).join('')
+      : '<div class="msg-empty">🔔<br><br>Уведомлений нет</div>';
+    document.getElementById('notif-panel').classList.add('open');
+    DB.markAllRead(); this.updateBadge();
+  },
+  closePanel() { document.getElementById('notif-panel').classList.remove('open'); },
+  msgHTML(m) {
+    const color = MSG_COLORS[m.type]||MSG_COLORS.default;
+    return `<div class="msg-item ${m.read?'':'unread'}">
+      <div class="msg-icon-wrap" style="background:${color}22">${MSG_ICONS[m.type]||'💬'}</div>
+      <div class="msg-body"><div class="msg-text">${m.text}</div><div class="msg-time">${Utils.fmtAgo(m.timestamp)}</div></div>
+      ${!m.read?'<div class="msg-unread-dot"></div>':''}
+    </div>`;
+  },
+  scheduleChecks() {
+    setInterval(()=>{
+      const now = new Date();
+      DB.get('tasks').filter(t=>!t.done&&t.remind&&t.remindTime).forEach(t=>{
+        const diff = (new Date(t.remindTime)-now)/60000;
+        if (diff>0&&diff<=1) { this.send(`Задача: ${t.title}`,'Время выполнить!','⏰'); DB.update('tasks',t.id,{remind:false}); }
+      });
+    },60000);
+  },
+  send(title,body,icon='🔔') {
+    DB.addMessage('notif',`${icon} ${title}${body?': '+body:''}`);
+    if (this.permission==='granted'&&DB.get('user').notifications)
+      try{new Notification(title,{body,icon:'/favicon.ico'})}catch(e){}
+    this.updateBadge();
+  },
+  triggerLevelUp(lvl) { this.send(`Уровень ${lvl}!`,'Ты достиг нового уровня!','🎉'); },
+  triggerStreak(name,days) { DB.addMessage('streak',`🔥 ${days} дней стрика по "${name}"!`); this.updateBadge(); },
+  async requestPerm() { this.permission = await Notification.requestPermission(); }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   ROUTER
+═══════════════════════════════════════════════════════════ */
+const Router = {
+  current:'tasks', modules:{},
+  titles:{ tasks:'Задачи', notes:'Заметки', habits:'Привычки', tracker:'Трекер', profile:'Профиль' },
+  init() {
+    document.querySelectorAll('.nav-item').forEach(btn=>{
+      btn.addEventListener('click',()=>{ Utils.haptic('light'); this.go(btn.dataset.view); });
+    });
+  },
+  register(name,mod) { this.modules[name]=mod; },
+  go(view) {
+    if (view===this.current) return;
+    const prev = document.getElementById('view-'+this.current);
+    const next = document.getElementById('view-'+view);
+    prev.classList.add('exit');
+    setTimeout(()=>prev.classList.remove('active','exit'),280);
+    next.classList.add('active');
+    this.current = view;
+    document.getElementById('header-title').textContent = this.titles[view];
+    document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
+    document.getElementById('fab').style.display = ['tasks','notes','habits'].includes(view)?'flex':'none';
+    this.modules[view]?.render();
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   TASKS MODULE
+═══════════════════════════════════════════════════════════ */
+const TasksModule = {
+  filter:'all',
+  render() {
+    const el = document.getElementById('view-tasks');
+    const tasks = DB.get('tasks');
+    const filtered = tasks.filter(t=>this.filter==='all'?true:this.filter==='active'?!t.done:t.done);
+    el.innerHTML = `
+      <div class="view-grad"><div class="view-grad-title">✅ Задачи</div></div>
+      <div class="chips">
+        <button class="chip ${this.filter==='all'?'active':''}" data-f="all">Все (${tasks.length})</button>
+        <button class="chip ${this.filter==='active'?'active':''}" data-f="active">Активные (${tasks.filter(t=>!t.done).length})</button>
+        <button class="chip ${this.filter==='done'?'active':''}" data-f="done">Готово (${tasks.filter(t=>t.done).length})</button>
+      </div>
+      <div class="card" id="task-list">
+        ${filtered.length?filtered.map(t=>this.taskHTML(t)).join(''):'<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">Нет задач!<br>Нажми + чтобы добавить</div></div>'}
+      </div>`;
+    el.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{this.filter=b.dataset.f;this.render();}));
+    el.querySelectorAll('.task-cb').forEach(cb=>cb.addEventListener('click',e=>{Utils.ripple(cb,e);this.toggleTask(cb.dataset.id,e);}));
+    el.querySelectorAll('.task-del').forEach(b=>b.addEventListener('click',()=>{Utils.haptic('medium');DB.delete('tasks',b.dataset.id);this.render();}));
+    this.bindSwipe(el);
+  },
+  taskHTML(t) {
+    const cats={'Работа':'🏢','Личное':'🏠','Здоровье':'💪'};
+    return `<div class="task-item" data-id="${t.id}">
+      <button class="task-cb ${t.done?'done':''}" data-id="${t.id}">${t.done?'✓':''}</button>
+      <div class="task-info">
+        <div class="task-title ${t.done?'done':''}">${t.title}</div>
+        <div class="task-meta">
+          <span class="priority ${t.priority}"></span>
+          <span class="task-cat">${cats[t.category]||''} ${t.category}</span>
+          ${t.deadline?`<span class="task-deadline">📅 ${Utils.fmtDate(t.deadline)}</span>`:''}
+          ${t.remind?'<span style="font-size:11px;color:var(--accent)">⏰</span>':''}
+          <span class="task-pts">+${t.points} XP</span>
+        </div>
+      </div>
+      <button class="task-del" data-id="${t.id}">🗑</button>
+    </div>`;
+  },
+  toggleTask(id, e) {
+    const task = DB.get('tasks').find(t=>t.id===id);
+    if (!task) return;
+    DB.update('tasks',id,{done:!task.done});
+    if (!task.done) {
+      const res = DB.addXP(task.points);
+      Utils.haptic('medium');
+      if (e) Utils.confetti(e.clientX, e.clientY);
+      UI.showToast('Задача выполнена!',task.points);
+      if (res.leveledUp) Notifications.triggerLevelUp(res.level);
+    }
+    this.render();
+  },
+  bindSwipe(el) {
+    let startX=0, startY=0, item=null, isDragging=false;
+    el.addEventListener('pointerdown', e=>{
+      item = e.target.closest('.task-item');
+      if (!item) return;
+      startX=e.clientX; startY=e.clientY; isDragging=false;
+    });
+    el.addEventListener('pointermove', e=>{
+      if (!item) return;
+      const dx=e.clientX-startX, dy=Math.abs(e.clientY-startY);
+      if (!isDragging && Math.abs(dx)>8 && dy<20) isDragging=true;
+      if (!isDragging) return;
+      item.classList.add('swiping');
+      item.style.transform = `translateX(${Math.max(-80,Math.min(80,dx))}px)`;
+      item.classList.toggle('swipe-done',dx>40);
+      item.classList.toggle('swipe-delete',dx<-40);
+    });
+    el.addEventListener('pointerup', e=>{
+      if (!item||!isDragging) { item=null; return; }
+      const dx = e.clientX-startX;
+      item.style.transform='';
+      item.classList.remove('swiping','swipe-done','swipe-delete');
+      if (dx>60) this.toggleTask(item.dataset.id,e);
+      else if (dx<-60) { Utils.haptic('medium'); DB.delete('tasks',item.dataset.id); this.render(); }
+      item=null; isDragging=false;
+    });
+  },
+  showAdd() {
+    UI.openModal(`
+      <div class="modal-title">Новая задача</div>
+      <div class="input-group"><label class="input-label">Название</label><input class="input" id="t-title" placeholder="Что нужно сделать?"></div>
+      <div class="input-group"><label class="input-label">Описание</label><textarea class="input" id="t-desc" placeholder="Подробности..."></textarea></div>
+      <div class="input-group"><label class="input-label">Категория</label>
+        <select class="input select" id="t-cat"><option>Работа</option><option>Личное</option><option>Здоровье</option></select></div>
+      <div class="input-group"><label class="input-label">Приоритет</label>
+        <select class="input select" id="t-prio">
+          <option value="high">🔴 Высокий</option><option value="med" selected>🟡 Средний</option><option value="low">🟢 Низкий</option>
+        </select></div>
+      <div class="input-group"><label class="input-label">Дедлайн</label><input type="date" class="input" id="t-deadline"></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:12px">
+        <label class="premium-toggle"><input type="checkbox" id="t-remind"><span class="pt-slider"></span></label>
+        <span style="font-size:14px;color:var(--text)">⏰ Напомнить</span>
+      </div>
+      <div class="input-group" id="t-rtime-wrap" style="display:none">
+        <label class="input-label">Время напоминания</label>
+        <input type="datetime-local" class="input" id="t-rtime">
+      </div>
+      <button class="btn btn-primary btn-full" id="t-save">Добавить задачу</button>`);
+
+    document.getElementById('t-remind').addEventListener('change',e=>{
+      document.getElementById('t-rtime-wrap').style.display=e.target.checked?'':'none';
+    });
+    document.getElementById('t-save').addEventListener('click',()=>{
+      const title=document.getElementById('t-title').value.trim();
+      if (!title) { document.getElementById('t-title').focus(); return; }
+      const prio=document.getElementById('t-prio').value;
+      DB.add('tasks',{title,desc:document.getElementById('t-desc').value,category:document.getElementById('t-cat').value,deadline:document.getElementById('t-deadline').value,priority:prio,done:false,points:prio==='high'?20:prio==='med'?10:5,remind:document.getElementById('t-remind').checked,remindTime:document.getElementById('t-rtime').value});
+      UI.closeModal(); this.render(); UI.showToast('Задача добавлена!');
+    });
+    setTimeout(()=>document.getElementById('t-title')?.focus(),300);
+  }
+};
+document.addEventListener('fab-click',e=>{if(e.detail.view==='tasks')TasksModule.showAdd();});
+
+/* ═══════════════════════════════════════════════════════════
+   NOTES MODULE
+═══════════════════════════════════════════════════════════ */
+const NotesModule = {
+  search:'',
+  render() {
+    const el = document.getElementById('view-notes');
+    let notes = DB.get('notes');
+    if (this.search) {
+      const q=this.search.toLowerCase();
+      notes=notes.filter(n=>n.title.toLowerCase().includes(q)||n.text.toLowerCase().includes(q)||(n.tags||[]).some(t=>t.includes(q)));
+    }
+    // pinned first
+    notes = [...notes.filter(n=>n.pinned), ...notes.filter(n=>!n.pinned)];
+    el.innerHTML = `
+      <div class="view-grad" style="background:linear-gradient(160deg,rgba(255,107,138,.12),transparent)"><div class="view-grad-title">📝 Заметки</div></div>
+      <div class="input-group"><input class="input" id="notes-search" placeholder="🔍 Поиск заметок..." value="${this.search}"></div>
+      ${notes.length?`<div class="notes-grid">${notes.map(n=>this.noteHTML(n)).join('')}</div>`:'<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">Нет заметок</div></div>'}`;
+
+    const searchFn = Utils.debounce(e=>{this.search=e.target.value;this.render();},250);
+    document.getElementById('notes-search').addEventListener('input',searchFn);
+    el.querySelectorAll('.note-del').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();Utils.haptic();DB.delete('notes',b.dataset.id);this.render();}));
+    el.querySelectorAll('.note-pin').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();
+      const n=DB.get('notes').find(x=>x.id===b.dataset.id);
+      if(n){DB.update('notes',n.id,{pinned:!n.pinned});this.render();}
+    }));
+  },
+  noteHTML(n) {
+    return `<div class="note-card ${n.pinned?'pinned':''}" style="background:${n.color}18;border-color:${n.color}33">
+      <button class="note-del" data-id="${n.id}">✕</button>
+      <div class="note-card-title" style="color:${n.color}">${n.title}</div>
+      <div class="note-card-text">${n.text}</div>
+      ${(n.tags||[]).length?`<div class="note-tags">${n.tags.map(t=>`<span class="note-tag" style="background:${n.color}33;color:${n.color}">${t}</span>`).join('')}</div>`:''}
+      <button class="note-pin" data-id="${n.id}" style="position:absolute;bottom:6px;right:6px;font-size:14px;opacity:0.5">${n.pinned?'📌':'📍'}</button>
+    </div>`;
+  },
+  showAdd() {
+    let selColor = NOTE_COLORS[0];
+    UI.openModal(`
+      <div class="modal-title">Новая заметка</div>
+      <div class="input-group"><label class="input-label">Заголовок</label><input class="input" id="n-title" placeholder="Название"></div>
+      <div class="input-group"><label class="input-label">Текст</label><textarea class="input" id="n-text" placeholder="Содержание..."></textarea></div>
+      <div class="input-group"><label class="input-label">Теги (через запятую)</label><input class="input" id="n-tags" placeholder="работа, идеи"></div>
+      <div class="input-group"><label class="input-label">Цвет</label>
+        <div class="color-picker">${NOTE_COLORS.map((c,i)=>`<div class="color-dot ${i===0?'selected':''}" style="background:${c}" data-c="${c}"></div>`).join('')}</div>
+      </div>
+      <button class="btn btn-primary btn-full" id="n-save">Сохранить</button>`);
+
+    document.querySelectorAll('#modal-content .color-dot').forEach(d=>d.addEventListener('click',()=>{
+      selColor=d.dataset.c;
+      document.querySelectorAll('#modal-content .color-dot').forEach(x=>x.classList.remove('selected'));
+      d.classList.add('selected');
+    }));
+    document.getElementById('n-save').addEventListener('click',()=>{
+      const title=document.getElementById('n-title').value.trim();
+      if (!title) return;
+      DB.add('notes',{title,text:document.getElementById('n-text').value,tags:document.getElementById('n-tags').value.split(',').map(t=>t.trim()).filter(Boolean),color:selColor,pinned:false,points:5});
+      const r=DB.addXP(5);
+      UI.closeModal(); this.render(); UI.showToast('Заметка создана!',5);
+      if(r.leveledUp)Notifications.triggerLevelUp(r.level);
+    });
+    setTimeout(()=>document.getElementById('n-title')?.focus(),300);
+  }
+};
+document.addEventListener('fab-click',e=>{if(e.detail.view==='notes')NotesModule.showAdd();});
+
+/* ═══════════════════════════════════════════════════════════
+   HABITS MODULE
+═══════════════════════════════════════════════════════════ */
+const HabitsModule = {
+  longPressTimer:null,
+  render() {
+    const el = document.getElementById('view-habits');
+    const habits = DB.get('habits');
+    el.innerHTML = `
+      <div class="view-grad" style="background:linear-gradient(160deg,rgba(245,158,11,.1),transparent)"><div class="view-grad-title">🔥 Привычки</div></div>
+      <div class="habits-grid" id="habits-grid">${habits.map((h,i)=>this.habitHTML(h,i)).join('')}</div>
+      <button class="add-habit-btn" id="add-habit-btn">＋ Добавить привычку</button>
+      ${this.calendarHTML(habits)}`;
+    this.bindEvents();
+  },
+  habitHTML(h,i) {
+    const pct = Math.min(100,h.target>0?(h.current/h.target)*100:0);
+    const done = h.current>=h.target;
+    const disp = h.type==='bool'?(done?'✓':'—'):h.current;
+    const tgt = h.type==='bool'?'':` / ${h.target} ${h.unit}`;
+    return `<div class="habit-card ${done?'done-today':''}" data-id="${h.id}" data-type="${h.type}" style="animation-delay:${i*.05}s">
+      <span class="habit-streak">${h.streak>0?`<span class="streak-fire">🔥</span>${h.streak}`:''}</span>
+      <span class="habit-icon">${h.icon}</span>
+      <div class="habit-name">${h.name}</div>
+      <div class="habit-prog-wrap"><div class="habit-prog-bar" style="width:${pct}%;background:linear-gradient(90deg,${h.color}88,${h.color})"></div></div>
+      <div class="habit-vals"><span class="habit-current" style="color:${h.color}">${disp}</span><span class="habit-target">${tgt}</span></div>
+      <button class="habit-del" data-id="${h.id}">🗑</button>
+    </div>`;
+  },
+  bindEvents() {
+    document.querySelectorAll('.habit-card').forEach(card=>{
+      const id=card.dataset.id, type=card.dataset.type;
+      card.addEventListener('click',e=>{
+        if(e.target.classList.contains('habit-del'))return;
+        const ring=document.createElement('div');
+        ring.className='habit-tap-ring';
+        card.appendChild(ring);
+        setTimeout(()=>ring.remove(),400);
+        this.increment(id, type==='bool'?null:1, e);
+      });
+      card.addEventListener('pointerdown',e=>{
+        if(e.target.classList.contains('habit-del'))return;
+        this.longPressTimer=setTimeout(()=>{Utils.haptic('heavy');this.showSetValue(id);},600);
+      });
+      card.addEventListener('pointerup',()=>clearTimeout(this.longPressTimer));
+      card.addEventListener('pointerleave',()=>clearTimeout(this.longPressTimer));
+    });
+    document.querySelectorAll('.habit-del').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();Utils.haptic();DB.delete('habits',b.dataset.id);this.render();
+    }));
+    document.getElementById('add-habit-btn').addEventListener('click',()=>this.showAdd());
+  },
+  increment(id, delta, e) {
+    const h=DB.get('habits').find(x=>x.id===id);
+    if(!h)return;
+    const wasDone=h.current>=h.target;
+    const nv=h.type==='bool'?(h.current>=h.target?0:h.target):Math.min(h.target*2,h.current+(delta||1));
+    DB.update('habits',id,{current:nv});
+    const isDone=nv>=h.target;
+    Utils.haptic('light');
+    if(!wasDone&&isDone){
+      const r=DB.addXP(h.points);
+      UI.showToast(`${h.icon} ${h.name} выполнено!`,h.points);
+      if(e)Utils.confetti(e.clientX,e.clientY);
+      Utils.haptic('heavy');
+      if(r.leveledUp)Notifications.triggerLevelUp(r.level);
+      if((h.streak+1)%7===0)Notifications.triggerStreak(h.name,h.streak+1);
+    }
+    this.render();
+  },
+  showSetValue(id) {
+    const h=DB.get('habits').find(x=>x.id===id);
+    if(!h||h.type==='bool')return;
+    let val=h.current;
+    UI.openModal(`
+      <div class="modal-title">${h.icon} ${h.name}</div>
+      <div class="num-row">
+        <button class="num-btn" id="nv-m">−</button>
+        <div class="num-val" id="nv-v">${val}</div>
+        <button class="num-btn" id="nv-p">＋</button>
+      </div>
+      <div class="num-unit">${h.unit} · цель: ${h.target}</div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="btn btn-ghost btn-full" id="nv-c">Отмена</button>
+        <button class="btn btn-primary btn-full" id="nv-ok">Сохранить</button>
+      </div>`);
+    const vEl=document.getElementById('nv-v');
+    document.getElementById('nv-m').addEventListener('click',()=>{val=Math.max(0,val-1);vEl.textContent=val;});
+    document.getElementById('nv-p').addEventListener('click',()=>{val=Math.min(h.target*2,val+1);vEl.textContent=val;});
+    document.getElementById('nv-c').addEventListener('click',()=>UI.closeModal());
+    document.getElementById('nv-ok').addEventListener('click',()=>{
+      const wasDone=h.current>=h.target;
+      DB.update('habits',id,{current:val});
+      if(!wasDone&&val>=h.target){const r=DB.addXP(h.points);UI.showToast(`${h.icon} ${h.name} выполнено!`,h.points);if(r.leveledUp)Notifications.triggerLevelUp(r.level);}
+      UI.closeModal();this.render();
+    });
+  },
+  showAdd() {
+    let selIcon=HABIT_ICONS[0],selColor='#34d399';
+    UI.openModal(`
+      <div class="modal-title">Новая привычка</div>
+      <div class="input-group"><label class="input-label">Иконка</label>
+        <div class="icon-picker">${HABIT_ICONS.map((ic,i)=>`<div class="icon-opt ${i===0?'selected':''}" data-ic="${ic}">${ic}</div>`).join('')}</div>
+      </div>
+      <div class="input-group"><label class="input-label">Название</label><input class="input" id="h-name" placeholder="Название привычки"></div>
+      <div class="input-group"><label class="input-label">Тип</label>
+        <select class="input select" id="h-type"><option value="counter">Счётчик</option><option value="bool">Да / Нет</option></select></div>
+      <div class="input-group" id="h-tw"><label class="input-label">Цель</label><input type="number" class="input" id="h-target" placeholder="10" min="1"></div>
+      <div class="input-group"><label class="input-label">Единицы</label><input class="input" id="h-unit" placeholder="стак., мин, км..."></div>
+      <div class="input-group"><label class="input-label">Цвет</label>
+        <div class="color-picker">${NOTE_COLORS.map((c,i)=>`<div class="color-dot ${i===0?'selected':''}" data-c="${c}" style="background:${c}"></div>`).join('')}</div>
+      </div>
+      <button class="btn btn-primary btn-full" id="h-save">Добавить</button>`);
+
+    document.querySelectorAll('#modal-content .icon-opt').forEach(d=>d.addEventListener('click',()=>{
+      selIcon=d.dataset.ic;
+      document.querySelectorAll('#modal-content .icon-opt').forEach(x=>x.classList.remove('selected'));
+      d.classList.add('selected');
+    }));
+    document.querySelectorAll('#modal-content .color-dot').forEach(d=>d.addEventListener('click',()=>{
+      selColor=d.dataset.c;
+      document.querySelectorAll('#modal-content .color-dot').forEach(x=>x.classList.remove('selected'));
+      d.classList.add('selected');
+    }));
+    document.getElementById('h-type').addEventListener('change',e=>{
+      document.getElementById('h-tw').style.display=e.target.value==='bool'?'none':'';
+    });
+    document.getElementById('h-save').addEventListener('click',()=>{
+      const name=document.getElementById('h-name').value.trim();
+      if(!name)return;
+      const type=document.getElementById('h-type').value;
+      DB.add('habits',{name,icon:selIcon,target:type==='bool'?1:parseInt(document.getElementById('h-target').value)||1,current:0,unit:document.getElementById('h-unit').value.trim(),type,streak:0,history:[],color:selColor,points:10,reminder:''});
+      UI.closeModal();this.render();UI.showToast('Привычка добавлена!');
+    });
+    setTimeout(()=>document.getElementById('h-name')?.focus(),300);
+  },
+  calendarHTML(habits) {
+    if(!habits.length)return'';
+    const allDates=new Set(habits.flatMap(h=>h.history));
+    const today=new Date(),days=[];
+    for(let i=29;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+    const wd=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    return `<div class="card">
+      <div style="font-size:14px;font-weight:600;color:var(--text2);margin-bottom:10px">📅 История — 30 дней</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
+        ${wd.map(d=>`<div style="font-size:9px;color:var(--text3);text-align:center;padding-bottom:3px">${d}</div>`).join('')}
+        ${days.map(d=>{
+          const isToday=d===DB.today(),done=allDates.has(d);
+          return `<div style="aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:${done?'var(--accent3)':'var(--surface2)'};color:${done?'#000':'var(--text3)'};${isToday?'outline:2px solid var(--accent);outline-offset:2px':''}">${new Date(d).getDate()}</div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+};
+document.addEventListener('fab-click',e=>{if(e.detail.view==='habits')HabitsModule.showAdd();});
+
+/* ═══════════════════════════════════════════════════════════
+   TRACKER MODULE
+═══════════════════════════════════════════════════════════ */
+const TrackerModule = {
+  render() {
+    const user=DB.get('user'),tasks=DB.get('tasks'),notes=DB.get('notes'),habits=DB.get('habits');
+    const taskXP=tasks.filter(t=>t.done).reduce((s,t)=>s+t.points,0);
+    const noteXP=notes.length*5;
+    const habitXP=habits.reduce((s,h)=>s+h.streak*(h.points||10),0);
+    const totalXP=taskXP+noteXP+habitXP;
+    const xpNeeded=user.level*100;
+    const pct=Math.min(100,(user.xp/xpNeeded)*100).toFixed(0);
+    const weekData=this.getWeekData(tasks,habits);
+    const donutData=[{label:'Задачи',val:taskXP,color:'var(--accent3)'},{label:'Заметки',val:noteXP,color:'var(--accent)'},{label:'Привычки',val:habitXP,color:'var(--accent4)'}];
+    const dTotal=totalXP||1;
+    const topHabits=[...habits].sort((a,b)=>b.streak-a.streak).slice(0,4);
+    const maxAct=Math.max(...weekData.map(d=>d.v),1);
+    const el=document.getElementById('view-tracker');
+
+    el.innerHTML = `
+      <div class="view-grad" style="background:linear-gradient(160deg,rgba(52,211,153,.1),transparent)"><div class="view-grad-title">📈 Трекер</div></div>
+      <div class="card" style="background:linear-gradient(160deg,rgba(124,106,255,.1),var(--surface));text-align:center;padding:24px 20px">
+        <div style="font-size:52px;margin-bottom:10px">${user.avatarImg?`<img src="${user.avatarImg}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`:user.avatar}</div>
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--text)">${user.name}</div>
+        <div style="color:var(--accent);font-size:14px;font-weight:600;margin-top:4px;margin-bottom:16px">Уровень ${user.level} · ${user.xp}/${xpNeeded} XP</div>
+        <div class="xp-bar-wrap"><div class="xp-bar" style="width:${pct}%"></div></div>
+        <div class="xp-label-row"><span>${user.xp} XP</span><span>до ур.${user.level+1}: ${xpNeeded} XP</span></div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val">${totalXP}</div><div class="stat-lbl">Всего XP</div></div>
+        <div class="stat-card"><div class="stat-val">${tasks.filter(t=>t.done).length}</div><div class="stat-lbl">Задач</div></div>
+        <div class="stat-card"><div class="stat-val">${notes.length}</div><div class="stat-lbl">Заметок</div></div>
+        <div class="stat-card"><div class="stat-val">${habits.filter(h=>h.streak>0).length}</div><div class="stat-lbl">Стриков</div></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;color:var(--text);font-family:var(--font-head);margin-bottom:14px">🥧 Распределение XP</div>
+        <div style="display:flex;align-items:center;gap:16px">
+          ${this.donutSVG(donutData,dTotal)}
+          <div style="flex:1">${donutData.map(d=>`
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span class="leg-dot" style="background:${d.color}"></span>
+              <div style="flex:1"><div style="font-size:12px;color:var(--text2)">${d.label}</div>
+                <div class="xp-bar-wrap" style="margin:3px 0 0"><div class="xp-bar" style="width:${(d.val/dTotal*100).toFixed(0)}%;background:${d.color}"></div></div>
+              </div>
+              <span style="font-size:13px;font-weight:700;color:var(--text)">${d.val}</span>
+            </div>`).join('')}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;font-family:var(--font-head);color:var(--text);margin-bottom:14px">📊 Активность — неделя</div>
+        <div class="week-chart">${weekData.map(d=>`
+          <div class="week-bar-wrap">
+            <div class="week-bar-bg"><div class="week-bar-fill" style="height:${(d.v/maxAct*100).toFixed(0)}%;background:linear-gradient(180deg,var(--accent),var(--accent3))"></div></div>
+            <div class="week-bar-label">${d.label}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:700;font-family:var(--font-head);color:var(--text);margin-bottom:10px">🏆 Топ привычек</div>
+        ${topHabits.length?topHabits.map((h,i)=>`
+          <div class="top-habit-row">
+            <div style="font-size:13px;color:var(--text3);width:18px;font-weight:700">${i+1}</div>
+            <div style="font-size:24px">${h.icon}</div>
+            <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text)">${h.name}</div><div style="font-size:11px;color:var(--text2)">${h.streak} дн. подряд</div></div>
+            <div style="font-size:20px">${h.streak>0?'🔥':'—'}</div>
+          </div>`).join(''):'<div style="color:var(--text2);font-size:14px;padding:8px 0">Начни выполнять привычки!</div>'}
+      </div>
+
+      <div class="card" style="margin-bottom:8px">
+        <div style="font-size:15px;font-weight:700;font-family:var(--font-head);color:var(--text);margin-bottom:14px">📋 Прогресс по категориям</div>
+        ${['Работа','Личное','Здоровье'].map(cat=>{
+          const ct=tasks.filter(t=>t.category===cat),cd=ct.filter(t=>t.done).length;
+          const p=ct.length?Math.round(cd/ct.length*100):0;
+          const icons={'Работа':'🏢','Личное':'🏠','Здоровье':'💪'};
+          return `<div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:13px;color:var(--text2)">${icons[cat]} ${cat}</span>
+              <span style="font-size:13px;font-weight:700;color:var(--accent)">${cd}/${ct.length}</span>
+            </div>
+            <div class="xp-bar-wrap"><div class="xp-bar" style="width:${p}%;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  },
+  donutSVG(data,total) {
+    const r=44,cx=60,cy=60,stroke=13,circ=2*Math.PI*r;
+    let off=0;
+    const segs=data.map(d=>{const dash=(d.val/total)*circ,s={color:d.color,dash,gap:circ-dash,offset:off};off+=dash;return s;});
+    return `<div class="donut-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="${stroke}"/>
+        ${segs.filter(s=>s.dash>0).map(s=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${stroke}" stroke-dasharray="${s.dash.toFixed(2)} ${s.gap.toFixed(2)}" stroke-dashoffset="${(-s.offset).toFixed(2)}" stroke-linecap="round"/>`).join('')}
+      </svg>
+      <div class="donut-label"><span class="donut-total">${total}</span><span class="donut-sub">XP</span></div>
+    </div>`;
+  },
+  getWeekData(tasks,habits) {
+    const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],today=new Date();
+    return Array.from({length:7},(_,i)=>{
+      const d=new Date(today);d.setDate(d.getDate()-(6-i));
+      const key=d.toISOString().slice(0,10);
+      const tD=tasks.filter(t=>t.done&&t.created&&new Date(t.created).toISOString().slice(0,10)===key).length;
+      const hD=habits.filter(h=>h.history.includes(key)).length;
+      return{label:days[(d.getDay()+6)%7],v:tD*2+hD};
+    });
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   PROFILE MODULE
+═══════════════════════════════════════════════════════════ */
+const ProfileModule = {
+  render() {
+    const user=DB.get('user'),tasks=DB.get('tasks'),notes=DB.get('notes'),habits=DB.get('habits'),msgs=DB.get('messages');
+    const xpNeeded=user.level*100,pct=Math.min(100,(user.xp/xpNeeded)*100).toFixed(0);
+    const days=Math.max(1,Math.floor((Date.now()-(user.createdAt||Date.now()))/86400000)+1);
+    const unread=msgs.filter(m=>!m.read).length;
+    const avatarContent=user.avatarImg?`<img src="${user.avatarImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<span style="font-size:36px">${user.avatar}</span>`;
+    const el=document.getElementById('view-profile');
+    el.innerHTML=`
+      <div class="profile-hero">
+        <div class="avatar-wrap">
+          <div class="avatar-ring" id="avatar-ring"><div class="avatar-inner">${avatarContent}</div></div>
+          <div class="avatar-edit-btn" id="avatar-edit-btn">✏️</div>
+        </div>
+        <div class="profile-name-display">${user.name}</div>
+        <div class="profile-level-display">Уровень ${user.level} · ${user.xp} XP</div>
+        <div class="profile-xp-section">
+          <div class="xp-bar-wrap"><div class="xp-bar" style="width:${pct}%"></div></div>
+          <div class="xp-label-row"><span>${user.xp} XP</span><span>до ур.${user.level+1}: ${xpNeeded} XP</span></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="edit-profile-btn" style="margin-top:14px">✏️ Редактировать</button>
+      </div>
+
+      <div class="pstats-row">
+        <div class="pstat"><div class="pstat-val">${tasks.length}</div><div class="pstat-lbl">Задач</div></div>
+        <div class="pstat"><div class="pstat-val">${notes.length}</div><div class="pstat-lbl">Заметок</div></div>
+        <div class="pstat"><div class="pstat-val">${habits.length}</div><div class="pstat-lbl">Привычек</div></div>
+        <div class="pstat"><div class="pstat-val">${days}</div><div class="pstat-lbl">Дней</div></div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title" style="display:flex;justify-content:space-between;align-items:center">
+          <span>Сообщения</span>
+          ${unread>0?`<span style="background:var(--danger);color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700">${unread} новых</span>`:''}
+        </div>
+        ${msgs.length?msgs.slice(0,4).map(m=>this.msgHTML(m)).join(''):'<div class="msg-empty">Нет сообщений</div>'}
+        ${msgs.length>4?`<div style="padding:12px 16px;text-align:center"><button class="btn btn-ghost btn-sm" id="all-msgs-btn">Все сообщения (${msgs.length})</button></div>`:''}
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">Вид</div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <div class="setting-icon" style="background:#1a1a2e">${user.theme==='dark'?'🌙':'☀️'}</div>
+            <div><div class="setting-label">Тёмная тема</div><div class="setting-sublabel" id="theme-sub">${user.theme==='dark'?'Включена':'Выключена'}</div></div>
+          </div>
+          <label class="premium-toggle"><input type="checkbox" id="s-theme" ${user.theme==='dark'?'checked':''}><span class="pt-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">Уведомления</div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <div class="setting-icon" style="background:#1a2030">🔔</div>
+            <div><div class="setting-label">Push-уведомления</div><div class="setting-sublabel">${Notifications.permission==='granted'?'Разрешены':'Нажмите для разрешения'}</div></div>
+          </div>
+          <label class="premium-toggle"><input type="checkbox" id="s-notif" ${user.notifications?'checked':''}><span class="pt-slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <div class="setting-icon" style="background:#1a2030">🔊</div>
+            <div><div class="setting-label">Вибрация</div></div>
+          </div>
+          <label class="premium-toggle"><input type="checkbox" id="s-sound" ${user.sound?'checked':''}><span class="pt-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="setting-section">
+        <div class="setting-section-title">Личное</div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <div class="setting-icon" style="background:#1a2020">🎂</div>
+            <div><div class="setting-label">Возраст</div><div class="setting-sublabel age-lbl">${user.age||25} лет</div></div>
+          </div>
+        </div>
+        <div class="age-slider-row"><input type="range" class="age-slider" id="age-sl" min="10" max="80" value="${user.age||25}"></div>
+      </div>
+
+      <div class="setting-section" style="margin-bottom:24px">
+        <div class="setting-section-title">Аккаунт</div>
+        <div class="setting-row" id="export-btn" style="cursor:pointer">
+          <div class="setting-row-left"><div class="setting-icon" style="background:#1a2030">📤</div><div><div class="setting-label">Экспорт данных</div></div></div>
+          <span style="color:var(--text3)">›</span>
+        </div>
+        <div class="setting-row" id="logout-row" style="cursor:pointer">
+          <div class="setting-row-left"><div class="setting-icon" style="background:#1a2030">🚪</div><div><div class="setting-label">Выйти из аккаунта</div></div></div>
+          <span style="color:var(--text3)">›</span>
+        </div>
+        <div class="setting-row" id="reset-btn" style="cursor:pointer">
+          <div class="setting-row-left"><div class="setting-icon" style="background:#2a1a1a">🗑</div><div><div class="setting-label" style="color:var(--danger)">Сбросить данные</div></div></div>
+          <span style="color:var(--text3)">›</span>
+        </div>
+      </div>`;
+
+    document.getElementById('avatar-edit-btn').addEventListener('click',()=>this.showEditAvatar());
+    document.getElementById('edit-profile-btn').addEventListener('click',()=>this.showEditProfile());
+    document.getElementById('s-theme').addEventListener('change',e=>{const u=DB.get('user');u.theme=e.target.checked?'dark':'light';DB.set('user',u);Theme.apply(u.theme);document.getElementById('theme-sub').textContent=e.target.checked?'Включена':'Выключена';});
+    document.getElementById('s-notif').addEventListener('change',e=>{const u=DB.get('user');u.notifications=e.target.checked;DB.set('user',u);if(e.target.checked&&Notifications.permission!=='granted')Notifications.requestPerm();});
+    document.getElementById('s-sound').addEventListener('change',e=>{const u=DB.get('user');u.sound=e.target.checked;DB.set('user',u);});
+    const sl=document.getElementById('age-sl');
+    sl.addEventListener('input',e=>{document.querySelector('.age-lbl').textContent=e.target.value+' лет';});
+    sl.addEventListener('change',e=>{const u=DB.get('user');u.age=parseInt(e.target.value);DB.set('user',u);});
+    document.getElementById('export-btn').addEventListener('click',()=>this.exportData());
+    document.getElementById('logout-row').addEventListener('click',()=>{if(confirm('Выйти из аккаунта?')){Auth.logout();location.reload();}});
+    document.getElementById('reset-btn').addEventListener('click',()=>{if(confirm('Удалить все данные профиля?')){const key=`sd_data_${Auth.currentUser()}`;localStorage.removeItem(key);location.reload();}});
+    const allMsgsBtn=document.getElementById('all-msgs-btn');
+    if(allMsgsBtn)allMsgsBtn.addEventListener('click',()=>this.showAllMessages());
+    DB.markAllRead();Notifications.updateBadge();
+  },
+  msgHTML(m) {
+    const color=MSG_COLORS[m.type]||MSG_COLORS.default;
+    return `<div class="msg-item ${m.read?'':'unread'}">
+      <div class="msg-icon-wrap" style="background:${color}22">${MSG_ICONS[m.type]||'💬'}</div>
+      <div class="msg-body"><div class="msg-text">${m.text}</div><div class="msg-time">${Utils.fmtAgo(m.timestamp)}</div></div>
+      ${!m.read?'<div class="msg-unread-dot"></div>':''}
+    </div>`;
+  },
+  showAllMessages() {
+    const msgs=DB.get('messages');
+    UI.openModal(`<div class="modal-title">Все сообщения</div>${msgs.length?msgs.map(m=>this.msgHTML(m)).join(''):'<div class="msg-empty">Нет сообщений</div>'}<button class="btn btn-ghost btn-full" style="margin-top:16px" id="ma-close">Закрыть</button>`);
+    document.getElementById('ma-close').addEventListener('click',()=>UI.closeModal());
+  },
+  showEditProfile() {
+    const user=DB.get('user');
+    UI.openModal(`<div class="modal-title">Редактировать профиль</div>
+      <div class="input-group"><label class="input-label">Никнейм</label><input class="input" id="ep-name" value="${user.name}" placeholder="Ваше имя"></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost btn-full" id="ep-c">Отмена</button>
+        <button class="btn btn-primary btn-full" id="ep-s">Сохранить</button>
+      </div>`);
+    document.getElementById('ep-c').addEventListener('click',()=>UI.closeModal());
+    document.getElementById('ep-s').addEventListener('click',()=>{
+      const name=document.getElementById('ep-name').value.trim();
+      if(!name)return;
+      const u=DB.get('user');u.name=name;DB.set('user',u);
+      UI.closeModal();this.render();UI.showToast('Профиль обновлён!');
+    });
+    setTimeout(()=>document.getElementById('ep-name')?.focus(),300);
+  },
+  showEditAvatar() {
+    const user=DB.get('user');let selEmoji=user.avatar;
+    UI.openModal(`<div class="modal-title">Аватар</div>
+      <div class="input-group"><label class="input-label">Загрузить фото</label>
+        <button class="btn btn-ghost btn-full" id="up-av-btn">📷 Выбрать из галереи</button>
+        <input type="file" id="av-file" accept="image/*" style="display:none">
+      </div>
+      <div class="input-group"><label class="input-label">Или эмодзи</label>
+        <div class="avatar-emoji-grid">${PROFILE_EMOJIS.map(e=>`<div class="avatar-emoji-opt ${e===selEmoji?'selected':''}" data-e="${e}">${e}</div>`).join('')}</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost btn-full" id="av-c">Отмена</button>
+        <button class="btn btn-primary btn-full" id="av-s">Сохранить</button>
+      </div>`);
+    document.querySelectorAll('.avatar-emoji-opt').forEach(d=>d.addEventListener('click',()=>{
+      selEmoji=d.dataset.e;
+      document.querySelectorAll('.avatar-emoji-opt').forEach(x=>x.classList.remove('selected'));
+      d.classList.add('selected');
+    }));
+    document.getElementById('up-av-btn').addEventListener('click',()=>document.getElementById('av-file').click());
+    document.getElementById('av-file').addEventListener('change',e=>{
+      const file=e.target.files[0];if(!file)return;
+      const reader=new FileReader();
+      reader.onload=ev=>{const u=DB.get('user');u.avatarImg=ev.target.result;u.avatar=selEmoji;DB.set('user',u);UI.closeModal();this.render();UI.showToast('Аватар обновлён!');};
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('av-c').addEventListener('click',()=>UI.closeModal());
+    document.getElementById('av-s').addEventListener('click',()=>{
+      const u=DB.get('user');u.avatar=selEmoji;u.avatarImg=null;DB.set('user',u);
+      UI.closeModal();this.render();UI.showToast('Аватар обновлён!');
+    });
+  },
+  exportData() {
+    const d=JSON.stringify(DB.get(),null,2),b=new Blob([d],{type:'application/json'});
+    const url=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=url;a.download='smart-dashboard-backup.json';a.click();URL.revokeObjectURL(url);
+    UI.showToast('Данные экспортированы!');
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   APP BOOTSTRAP
+═══════════════════════════════════════════════════════════ */
+const App = {
+  launch() {
+    const user = Auth.currentUser();
+    if (!user) { AuthUI.show(); return; }
+
+    // Init DB for this user
+    DB.init(user);
+
+    AuthUI.hide();
+    document.getElementById('phone').style.display = 'flex';
+
+    // Update logout btn tooltip
+    document.getElementById('logout-btn').title = `Выйти (${user})`;
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      if (confirm(`Выйти из аккаунта "${user}"?`)) { Auth.logout(); location.reload(); }
+    });
+
+    UI.init();
+    Theme.init();
+    Notifications.init();
+    Router.init();
+
+    Router.register('tasks', TasksModule);
+    Router.register('notes', NotesModule);
+    Router.register('habits', HabitsModule);
+    Router.register('tracker', TrackerModule);
+    Router.register('profile', ProfileModule);
+
+    TasksModule.render();
+  }
+};
+
+// Offline detection
+window.addEventListener('online', () => document.getElementById('offline-banner').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offline-banner').classList.add('show'));
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW failed:', e));
+  });
+}
+
+// Boot
+window.addEventListener('DOMContentLoaded', () => {
+  AuthUI.init();
+  // Show splash for 1.5s then check auth
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    App.launch();
+  }, 1500);
+});
+</script>
+</body>
+</html>
